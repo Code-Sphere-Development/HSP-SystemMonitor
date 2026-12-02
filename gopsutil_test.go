@@ -64,3 +64,15 @@ func TestGopsutilThroughTheMonitor(t *testing.T) {
 		t.Error("no CPU usage on a real system")
 	}
 }
+
+func TestUsagePath(t *testing.T) {
+	cases := []struct{ root, mp, want string }{
+		{"", "/data", "/data"}, {"/", "/data", "/data"}, {"/host/root", "/data", "/host/root/data"},
+		{"/host/root/", "/", "/host/root"}, {"/host/root", "/mnt/a b", "/host/root/mnt/a b"},
+	}
+	for _, c := range cases {
+		if got := usagePath(c.root, c.mp); got != c.want {
+			t.Errorf("usagePath(%q, %q) = %q, want %q", c.root, c.mp, got, c.want)
+		}
+	}
+}

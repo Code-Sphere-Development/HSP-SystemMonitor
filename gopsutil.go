@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path"
 	"runtime"
 	"strings"
 	"sync"
@@ -24,14 +25,15 @@ import (
 // results; gopsutil honours HOST_PROC, HOST_SYS, HOST_ETC, HOST_VAR,
 // HOST_RUN, HOST_DEV and HOST_ROOT itself (see the README for Docker).
 type gopsutilSource struct {
-	sys sysfs
+	sys      sysfs
+	hostRoot string // HOST_ROOT: where the host's file systems are mounted ("" or "/": here)
 
 	mu       sync.Mutex
 	statBusy map[string]bool // mount points whose statfs has not returned yet
 }
 
 func newGopsutilSource() *gopsutilSource {
-	return &gopsutilSource{sys: newSysfs(), statBusy: map[string]bool{}}
+	return &gopsutilSource{sys: newSysfs(), hostRoot: os.Getenv("HOST_ROOT"), statBusy: map[string]bool{}}
 }
 
 // safe turns a panic inside a platform specific gopsutil code path into an
@@ -173,7 +175,7 @@ func (g *gopsutilSource) MountUsage(ctx context.Context, mountpoint string) (usa
 			g.mu.Unlock()
 		}()
 		u, err := safe(func() (usage, error) {
-			s, err := disk.UsageWithContext(ctx, mountpoint)
+			s, err := disk.UsageWithContext(ctx, usagePath(g.hostRoot, mountpoint))
 			if err != nil {
 				return usage{}, err
 			}
@@ -276,3 +278,14 @@ func (g *gopsutilSource) Users(ctx context.Context) (int, bool, error) {
 func (g *gopsutilSource) Battery(context.Context) (*battery, error) { return g.sys.battery(), nil }
 
 func (g *gopsutilSource) Environment() string { return detectEnvironment(os.DirFS("/")) }
+
+// usagePath is the path to ask statfs about a mount point. gopsutil lists
+// the mount points of the host (HOST_PROC) but does not prefix them with
+// HOST_ROOT: in a container with the host's root mounted at HOST_ROOT the
+// mount point /data is found at $HOST_ROOT/data.
+func usagePath(hostRoot, mountpoint string) string {
+	if hostRoot == "" || path.Clean(hostRoot) == "/" {
+		return mountpoint
+	}
+	return path.Join(hostRoot, mountpoint)
+}

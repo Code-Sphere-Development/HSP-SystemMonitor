@@ -14,7 +14,7 @@ build:
 	CGO_ENABLED=0 go build -trimpath -o plugin/plugin-systemmonitor .
 
 test:
-	go test ./...
+	CGO_ENABLED=0 go test ./...
 
 check: build
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
