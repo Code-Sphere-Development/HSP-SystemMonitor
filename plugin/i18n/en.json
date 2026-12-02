@@ -1,0 +1,6 @@
+{
+  "systemmonitor.config.poll_seconds": "Polling interval for fast values in seconds (CPU, memory, network rates, load; 5–3600)",
+  "systemmonitor.config.slow_poll_minutes": "Polling interval for slow values in minutes (disks, operating system, processes, list of disks and network interfaces; 1–1440)",
+  "systemmonitor.config.exclude_mounts": "Hide disks: one mount point per line, with * as wildcard (e.g. /mnt/backup or /media/*). Virtual file systems, snap and loop devices are always hidden.",
+  "systemmonitor.config.exclude_interfaces": "Hide network interfaces: one name per line, with * as wildcard (e.g. wlan0 or tap*). lo, docker*, veth*, br-*, virbr* and utun* are always hidden."
+}

@@ -1,0 +1,6 @@
+{
+  "systemmonitor.config.poll_seconds": "Abfrageintervall für schnelle Werte in Sekunden (CPU, Speicher, Netzwerkraten, Last; 5–3600)",
+  "systemmonitor.config.slow_poll_minutes": "Abfrageintervall für langsame Werte in Minuten (Datenträger, Betriebssystem, Prozesse, Liste der Datenträger und Netzwerkkarten; 1–1440)",
+  "systemmonitor.config.exclude_mounts": "Datenträger ausblenden: ein Einhängepunkt je Zeile, mit * als Platzhalter (z. B. /mnt/backup oder /media/*). Virtuelle Dateisysteme, Snap- und Loop-Geräte sind immer ausgeblendet.",
+  "systemmonitor.config.exclude_interfaces": "Netzwerkkarten ausblenden: ein Name je Zeile, mit * als Platzhalter (z. B. wlan0 oder tap*). lo, docker*, veth*, br-*, virbr* und utun* sind immer ausgeblendet."
+}
