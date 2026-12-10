@@ -125,6 +125,14 @@ Hinweise:
 
 Wo ein Wert fehlt, fehlt die Funktion: Es gibt keine Dummy-Werte.
 
+## Selten ändernde Werte und die Wartungsmeldung
+
+Das Plugin meldet nur Änderungen. Werte, die sich praktisch nie ändern (Betriebssystem, Kernel, Hostname, CPU-Modell,
+Kerne/Threads, Startzeit, Gesamtgrößen von Speicher, Swap und Datenträgern), sind deshalb mit dem Attribut
+`report_on_change` gekennzeichnet. Der Kern meldet sie nicht als "meldet sich nicht mehr", solange das Plugin andere
+Werte desselben Geräts (CPU-Last, Laufzeit …) meldet. Alle übrigen Werte werden einzeln überwacht (Standard: 6 Stunden;
+pro Capability in der Verwaltung über `stale_after_seconds` änderbar).
+
 ## Sicherheit und Datenschutz
 
 Das Plugin liest nur Messwerte des eigenen Rechners und sendet nichts nach außen. Die lokale IPv4-Adresse ist ein
