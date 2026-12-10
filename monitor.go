@@ -259,7 +259,20 @@ func numCap(key, name, unit, hint string, diag bool) pluginsdk.Capability {
 }
 
 func textCap(key, name string) pluginsdk.Capability {
-	return pluginsdk.Capability{Key: key, Name: name, Type: pluginsdk.TypeSensor, Diagnostic: true}
+	return onChange(pluginsdk.Capability{Key: key, Name: name, Type: pluginsdk.TypeSensor, Diagnostic: true})
+}
+
+// onChange marks a value that is only reported when it changes and rarely
+// does (OS, kernel, totals, CPU count): the core then does not call it
+// "silent" while other values of this device keep arriving.
+func onChange(c pluginsdk.Capability) pluginsdk.Capability {
+	attrs := map[string]any{}
+	for k, v := range c.Attributes {
+		attrs[k] = v
+	}
+	attrs["report_on_change"] = true
+	c.Attributes = attrs
+	return c
 }
 
 // observe records that a capability exists (and, with rep, what it shows).
@@ -364,7 +377,7 @@ func (m *monitor) memory() {
 	m.num("mem", "mem_percent", numCap("mem_percent", m.t("mem_percent"), unitPercent, "", false), percent(v.UsedPercent))
 	m.num("mem", "mem_used", numCap("mem_used", m.t("mem_used"), "GiB", "", false), gib(v.Used, 2))
 	m.num("mem", "mem_available", numCap("mem_available", m.t("mem_available"), "GiB", "", false), gib(v.Available, 2))
-	m.num("mem", "mem_total", numCap("mem_total", m.t("mem_total"), "GiB", "", false), gib(v.Total, 2))
+	m.num("mem", "mem_total", onChange(numCap("mem_total", m.t("mem_total"), "GiB", "", false)), gib(v.Total, 2))
 }
 
 func (m *monitor) swap() {
@@ -374,7 +387,7 @@ func (m *monitor) swap() {
 	}
 	m.num("swap", "swap_percent", numCap("swap_percent", m.t("swap_percent"), unitPercent, "", false), percent(v.UsedPercent))
 	m.num("swap", "swap_used", numCap("swap_used", m.t("swap_used"), "GiB", "", false), gib(v.Used, 2))
-	m.num("swap", "swap_total", numCap("swap_total", m.t("swap_total"), "GiB", "", false), gib(v.Total, 2))
+	m.num("swap", "swap_total", onChange(numCap("swap_total", m.t("swap_total"), "GiB", "", false)), gib(v.Total, 2))
 }
 
 // Sensor keys that belong to the CPU package or its cores; the hottest of
@@ -535,7 +548,7 @@ func (m *monitor) host() {
 		m.num("host", "uptime", numCap("uptime", m.t("uptime"), "s", "", false), float64(h.UptimeSeconds))
 	}
 	if !h.BootTime.IsZero() {
-		c := pluginsdk.Capability{Key: "boot_time", Name: m.t("boot_time"), Type: pluginsdk.TypeSensor, DisplayHint: "timestamp"}
+		c := onChange(pluginsdk.Capability{Key: "boot_time", Name: m.t("boot_time"), Type: pluginsdk.TypeSensor, DisplayHint: "timestamp"})
 		m.str("host", "boot_time", c, h.BootTime.UTC().Format(time.RFC3339))
 	}
 	if h.Procs > 0 {
@@ -559,10 +572,10 @@ func (m *monitor) cpuInfo() {
 		m.str("cpuinfo", "cpu_model", textCap("cpu_model", m.t("cpu_model")), ci.Model)
 	}
 	if ci.Cores > 0 {
-		m.num("cpuinfo", "cpu_cores", numCap("cpu_cores", m.t("cpu_cores"), "", "", true), float64(ci.Cores))
+		m.num("cpuinfo", "cpu_cores", onChange(numCap("cpu_cores", m.t("cpu_cores"), "", "", true)), float64(ci.Cores))
 	}
 	if ci.Threads > 0 {
-		m.num("cpuinfo", "cpu_threads", numCap("cpu_threads", m.t("cpu_threads"), "", "", true), float64(ci.Threads))
+		m.num("cpuinfo", "cpu_threads", onChange(numCap("cpu_threads", m.t("cpu_threads"), "", "", true)), float64(ci.Threads))
 	}
 }
 
@@ -641,7 +654,7 @@ func (m *monitor) disks(cfg config) {
 		m.num("disk", ids[0], numCap("disk_"+tok+"_percent", m.t("disk_percent", mp), unitPercent, "", false), percent(u.UsedPercent))
 		m.num("disk", ids[1], numCap("disk_"+tok+"_used", m.t("disk_used", mp), "GiB", "", false), gib(u.Used, 2))
 		m.num("disk", ids[2], numCap("disk_"+tok+"_free", m.t("disk_free", mp), "GiB", "", false), gib(u.Free, 2))
-		m.num("disk", ids[3], numCap("disk_"+tok+"_total", m.t("disk_total", mp), "GiB", "", false), gib(u.Total, 2))
+		m.num("disk", ids[3], onChange(numCap("disk_"+tok+"_total", m.t("disk_total", mp), "GiB", "", false)), gib(u.Total, 2))
 	}
 	for k := range m.failing { // mounts that are gone no longer count as failing
 		if strings.HasPrefix(k, "mount:") && !listed[k] {
